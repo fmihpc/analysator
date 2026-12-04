@@ -113,11 +113,11 @@ else:
 
 ## Parallel processing
 from multiprocessing import Pool
+multiprocessing.set_start_method(‘fork’)
 if __name__ == '__main__':
    pool = Pool(numproc)
    return_array = pool.map(extract_file, args.i)
 
-
-for i in sorted(return_array):
-    for j in i:
-        print(j[1])
+   for i in sorted(return_array):
+      for j in i:
+         print(j[1])
