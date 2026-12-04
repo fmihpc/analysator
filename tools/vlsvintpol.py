@@ -27,6 +27,7 @@ import numpy as np
 import sys
 import argparse
 import logging
+import multiprocessing
 
 
 def extract_file(filename):
@@ -93,9 +94,9 @@ for i,var in enumerate(varnames):
 
 #read in coordinates
 if args.c is None:
-    coords = np.loadtxt(sys.stdin, dtype=np.float)
+    coords = np.loadtxt(sys.stdin, dtype=np.float64)
 else:
-    coords = np.loadtxt(args.c, dtype=np.float)
+    coords = np.loadtxt(args.c, dtype=np.float64)
 
 #if just single point make it into array with 1 row
 coords = np.atleast_2d(coords)
@@ -112,12 +113,11 @@ else:
 
 
 ## Parallel processing
-from multiprocessing import Pool
+multiprocessing.set_start_method('fork')
 if __name__ == '__main__':
-   pool = Pool(numproc)
-   return_array = pool.map(extract_file, args.i)
+   with multiprocessing.Pool(numproc) as pool:
+      return_array = pool.map(extract_file, args.i)
 
-
-for i in sorted(return_array):
-    for j in i:
-        print(j[1])
+   for i in sorted(return_array):
+      for j in i:
+         print(j[1])
